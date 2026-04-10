@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>PRIMAL MODE</title>
+<link rel="manifest" href="manifest.json">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div id="app">
+  <header>PRIMAL MODE</header>
+
+  <div class="screen" id="habitsScreen"></div>
+  <div class="screen" id="caloriesScreen"></div>
+  <div class="screen" id="workoutScreen"></div>
+  <div class="screen" id="moneyScreen"></div>
+  <div class="screen" id="streakScreen"></div>
+
+  <nav>
+    <button onclick="show('habits')">Hábitos</button>
+    <button onclick="show('calories')">Calorias</button>
+    <button onclick="show('workout')">Treinos</button>
+    <button onclick="show('money')">Finanças</button>
+    <button onclick="show('streak')">Streak</button>
+  </nav>
+</div>
+
+<script src="app.js"></script>
+<script>
+if ('serviceWorker' in navigator') {
+  navigator.serviceWorker.register('service-worker.js');
+}
+</script>
+
+</body>
+</html>
