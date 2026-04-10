@@ -1,67 +1,34 @@
-
-function show(s){
- document.querySelectorAll('.screen').forEach(x=>x.style.display='none');
- document.getElementById(s+'Screen').style.display='block';
-}
-show('habits');
-
-// ---------- HABITS ----------
-const habits=[
-"Acordar antes das 8h","Treinar","Beber 2L água","Estudar 1h",
-"Ler 10 páginas","Sem pornografia","Comer limpo","Dormir antes das 23h"
-];
-let hDiv=document.getElementById('habitsScreen');
-hDiv.innerHTML="<h2>Hábitos do Dia</h2>";
-habits.forEach((h,i)=>{
- let c=localStorage.getItem('h'+i)==='1';
- hDiv.innerHTML+=`<label><input type="checkbox" ${c?'checked':''}
- onchange="localStorage.setItem('h${i}',this.checked?'1':'0')"> ${h}</label><br><br>`;
-});
-
-// ---------- STREAK ----------
-let sDiv=document.getElementById('streakScreen');
-let streak=localStorage.getItem('streak')||0;
-sDiv.innerHTML=`<h2>Streak</h2><h1>${streak} dias</h1>
-<button onclick="incStreak()">+1 dia</button>`;
-function incStreak(){streak++;localStorage.setItem('streak',streak);location.reload();}
-
-// ---------- WORKOUT ----------
-let wDiv=document.getElementById('workoutScreen');
-wDiv.innerHTML=`<h2>Treino Casa</h2>
-<ul><li>Flexões 3x15</li><li>Agachamento 3x20</li><li>Abdominal 3x20</li></ul>
-<h2>Treino Academia</h2>
-<ul><li>Supino 3x10</li><li>Puxada 3x10</li><li>Leg press 3x12</li></ul>`;
-
-// ---------- MONEY ----------
-let mDiv=document.getElementById('moneyScreen');
-mDiv.innerHTML=`<h2>Controle Financeiro</h2>
-<input id="desc" placeholder="Descrição">
-<input id="val" type="number" placeholder="Valor">
-<button onclick="addMoney()">Adicionar</button>
-<ul id="list"></ul>`;
-function addMoney(){
- let d=document.getElementById('desc').value;
- let v=document.getElementById('val').value;
- let li=document.createElement('li');
- li.textContent=d+" - R$ "+v;
- document.getElementById('list').appendChild(li);
-}
-
-// ---------- CALORIES ----------
-let cDiv=document.getElementById('caloriesScreen');
-cDiv.innerHTML=`<h2>Calorias do Dia</h2>
-<input id="food" placeholder="Alimento">
-<input id="cal" type="number" placeholder="Calorias">
-<button onclick="addCal()">Adicionar</button>
-<ul id="calList"></ul>
-<h3 id="totalCal">Total: 0 kcal</h3>`;
-let total=0;
-function addCal(){
- let f=document.getElementById('food').value;
- let c=parseInt(document.getElementById('cal').value);
- total+=c;
- let li=document.createElement('li');
- li.textContent=f+" - "+c+" kcal";
- document.getElementById('calList').appendChild(li);
- document.getElementById('totalCal').innerText="Total: "+total+" kcal";
-}
+const STORAGE_KEY="primalModeV2";
+const defaultState={streakDays:0,habitsTab:"today",tasksTab:"today",workoutTab:"train",habits:[{id:1,name:"Não exceder as calorias",done:false},{id:2,name:"Treinar",done:false},{id:3,name:"Beber 2L de água",done:false},{id:4,name:"Estudar 1 hora",done:false},{id:5,name:"Trabalhar no projeto pessoal",done:false}],tasks:[],goals:[],financeEntries:[],workouts:[{id:1,title:"Treino A",note:"Peito + Tríceps",items:["Supino reto 4x10","Supino inclinado 3x10","Crucifixo 3x12","Tríceps corda 4x12"]},{id:2,title:"Treino B",note:"Costas + Bíceps",items:["Puxada frontal 4x10","Remada curvada 4x10","Remada baixa 3x12","Rosca direta 4x12"]},{id:3,title:"Treino C",note:"Perna completa",items:["Agachamento 4x10","Leg press 4x12","Mesa flexora 3x12","Panturrilha 4x20"]},{id:4,title:"Treino D",note:"Ombro + Abdômen",items:["Desenvolvimento 4x10","Elevação lateral 4x12","Face pull 3x15","Abdominal 4x20"]}],profileName:"Usuário"};
+function loadState(){try{const raw=localStorage.getItem(STORAGE_KEY);if(!raw)return structuredClone(defaultState);return {...structuredClone(defaultState),...JSON.parse(raw)}}catch{return structuredClone(defaultState)}}
+let state=loadState();
+function saveState(){localStorage.setItem(STORAGE_KEY,JSON.stringify(state))}
+function moneyBR(v){return new Intl.NumberFormat("pt-BR",{style:"currency",currency:"BRL"}).format(v||0)}
+function escapeHtml(text){return String(text).replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;").replaceAll("'","&#039;")}
+function viewButton(label,active,onClick){return `<button class="${active?'active':''}" onclick="${onClick}">${label}</button>`}
+function appTop(title,subtitle=""){return `<div class="topbar"><div class="logo-chip"><img src="icon.png" alt="PRIMAL MODE"><div><div class="title">${title}</div>${subtitle?`<div class="muted">${subtitle}</div>`:""}</div></div></div>`}
+function renderHabits(){const completed=state.habits.filter(h=>h.done).length,total=state.habits.length||1,percent=Math.round(completed/total*100);document.getElementById("habitsView").innerHTML=`${appTop("PRIMAL","Modo disciplina")}<div class="hero-ring-wrap"><div class="hero-ring"><div style="text-align:center"><div class="days">${state.streakDays}</div><div class="label">DIAS</div></div></div></div><div class="headline">${state.streakDays===0?"ZEROU. RECOMECE HOJE.":"MANTENHA O MODO PRIMAL."}</div><p class="quote">"Se você falhar hoje, foi você que escolheu."</p><div class="segmented">${viewButton("HOJE",state.habitsTab==="today","setHabitsTab('today')")}${viewButton("SEMANA",state.habitsTab==="week","setHabitsTab('week')")}</div><div class="section-title"><h2>Hábitos</h2><button class="icon-btn" onclick="addHabit()">✎</button></div><div class="card add-card" onclick="addHabit()"><div class="add-square">+</div><div class="add-text">Adicionar hábito</div></div><div class="card progress-card"><div><div class="small">Sequência do dia</div><div class="progress-num">${completed}/${state.habits.length}</div></div><div style="min-width:110px;text-align:right"><div class="small">Progresso</div><div class="progress-num">${percent}%</div></div></div><div class="progress-bar"><div class="progress-fill" style="width:${percent}%"></div></div>${state.habits.map(h=>`<div class="card habit-row"><button class="check ${h.done?"done":""}" onclick="toggleHabit(${h.id})">${h.done?"✓":""}</button><div class="habit-main"><div class="habit-name">${escapeHtml(h.name)}</div><div class="habit-sub">${h.done?"Hábito concluído hoje.":"Falta 1 hábito para manter a sequência."}</div></div></div>`).join("")}<div style="height:18px"></div><button class="main-btn" style="width:100%" onclick="increaseStreak()">+1 dia no streak</button>`}
+function renderTasks(){const today=state.tasks.filter(t=>t.period==="today"),week=state.tasks.filter(t=>t.period==="week"),visible=state.tasksTab==="today"?today:week;document.getElementById("tasksView").innerHTML=`${appTop("TAREFAS","Com prazo. Não contam no streak.")}<div class="segmented">${viewButton("HOJE",state.tasksTab==="today","setTasksTab('today')")}${viewButton("SEMANA",state.tasksTab==="week","setTasksTab('week')")}</div>${visible.length===0?`<div class="big-center"><div><div style="font-size:18px;margin-bottom:10px">Nenhuma tarefa para ${state.tasksTab==="today"?"hoje":"esta semana"}.</div><button class="main-btn big-btn" onclick="addTask()">＋ Adicionar tarefa</button></div></div>`:`<div class="card">${visible.map(task=>`<div class="list-item"><div><div style="font-weight:800">${escapeHtml(task.name)}</div><div class="small">${task.period==="today"?"Hoje":"Semana"}</div></div><button class="icon-btn" onclick="removeTask(${task.id})">×</button></div>`).join("")}</div><div style="height:12px"></div><button class="main-btn" style="width:100%" onclick="addTask()">＋ Adicionar tarefa</button>`}`}
+function renderGoals(){document.getElementById("goalsView").innerHTML=`${appTop("METAS","Seu alvo, seu prazo, seu progresso.")}<div class="section-title"><div></div><button class="main-btn" style="padding:14px 16px" onclick="addGoal()">＋ Nova meta</button></div><p class="quote">"Degrau por degrau, você chega sem precisar se provar pra ninguém."</p><div class="segmented"><button class="active">ATIVAS</button><button>ARQUIVADAS</button></div>${state.goals.length===0?`<div class="big-center"><div><div style="font-size:18px;margin-bottom:12px">Nenhuma meta ainda.</div><button class="main-btn big-btn" onclick="addGoal()">＋ Criar primeira meta</button></div></div>`:`<div class="card">${state.goals.map(goal=>`<div class="list-item"><div><div style="font-weight:800">${escapeHtml(goal.name)}</div><div class="small">Meta ativa</div></div><button class="icon-btn" onclick="removeGoal(${goal.id})">×</button></div>`).join("")}</div>`}`}
+function renderFinance(){const income=state.financeEntries.filter(e=>e.type==="income").reduce((s,e)=>s+e.amount,0),expense=state.financeEntries.filter(e=>e.type==="expense").reduce((s,e)=>s+e.amount,0),balance=income-expense;document.getElementById("financeView").innerHTML=`${appTop("FINANÇAS","Controle o que entra e o que sai.")}<div class="kpi-grid"><div class="card kpi income"><div class="label">Recebeu</div><div class="value">${moneyBR(income)}</div></div><div class="card kpi expense"><div class="label">Gastou</div><div class="value">${moneyBR(expense)}</div></div></div><div style="height:12px"></div><div class="card kpi"><div class="label">Saldo</div><div class="value">${moneyBR(balance)}</div></div><div style="height:14px"></div><div class="card"><div class="form-grid"><input id="financeDesc" class="input" placeholder="Descrição"><div class="row"><input id="financeAmount" class="input" type="number" placeholder="Valor"><select id="financeType" class="select"><option value="income">Recebido</option><option value="expense">Gasto</option></select></div><button class="main-btn" onclick="addFinance()">Adicionar lançamento</button></div></div><div style="height:14px"></div>${state.financeEntries.length===0?`<div class="big-center"><div><div style="font-size:18px">Nenhum lançamento ainda.</div></div></div>`:`<div class="card">${state.financeEntries.slice().reverse().map(entry=>`<div class="list-item"><div><div style="font-weight:800">${escapeHtml(entry.desc)}</div><div class="small">${entry.type==="income"?"Recebido":"Gasto"}</div></div><div style="display:flex;gap:10px;align-items:center"><span class="pill">${moneyBR(entry.amount)}</span><button class="icon-btn" onclick="removeFinance(${entry.id})">×</button></div></div>`).join("")}</div>`}`}
+function renderWorkouts(){document.getElementById("workoutsView").innerHTML=`${appTop("Treinos","")}<div class="workout-tab"><button class="${state.workoutTab==="train"?"active":""}" onclick="setWorkoutTab('train')">🏋️ Treinos</button><button class="${state.workoutTab==="diet"?"active":""}" onclick="setWorkoutTab('diet')">🍽️ Dieta</button></div>${state.workoutTab==="diet"?`<div class="card"><div class="headline" style="font-size:20px;margin-top:0">Base alimentar</div><div class="list-item"><div>Ovos + fruta no café</div><span class="pill">simples</span></div><div class="list-item"><div>Arroz + carne + legumes</div><span class="pill">almoço</span></div><div class="list-item"><div>Iogurte ou whey</div><span class="pill">lanche</span></div><div class="list-item"><div>Jantar leve com proteína</div><span class="pill">noite</span></div></div>`:`<div class="section-title"><h2>Treinos</h2><button class="icon-btn" onclick="addWorkout()">＋</button></div><div class="actions"><button class="action-btn" onclick="alert('Use os treinos prontos abaixo e personalize como quiser.')">✦ Gerar treino</button><button class="action-btn" onclick="alert('Compartilhe o link do seu app.')">⇄ Compartilhar</button></div><div style="height:14px"></div>${state.workouts.map(w=>`<div class="card workout-card"><div style="display:flex;justify-content:space-between;gap:10px;align-items:start"><div><h3>${escapeHtml(w.title)}</h3><p>${escapeHtml(w.note||"Nenhum exercício")}</p></div><button class="icon-btn" onclick="editWorkout(${w.id})">✎</button></div><button class="main-btn" style="width:100%;margin-top:10px" onclick="startWorkout(${w.id})">Iniciar Treino</button></div>`).join("")}`}`}
+function renderProfile(){document.getElementById("profileView").innerHTML=`${appTop("PERFIL","")}<div class="card"><div class="profile-avatar">${state.profileName.slice(0,2).toUpperCase()}</div><div class="profile-name">${escapeHtml(state.profileName)}</div><div style="display:flex;justify-content:center;gap:10px;margin-bottom:12px"><span class="pill">👶</span><span class="pill">🚀</span><span class="pill">🔥</span><span class="pill">⚔️</span><span class="pill">💀</span></div></div><div style="height:14px"></div><div class="card profile-menu"><div class="menu-item"><span>Conta</span><span>›</span></div><div class="menu-item"><span>Telas</span><span>›</span></div><div class="menu-item"><span>Prêmios</span><span>›</span></div><div class="menu-item"><span>Pacote de Wallpapers</span><span>›</span></div><div class="menu-item"><span>Como instalar o app?</span><span>›</span></div><div class="menu-item"><span>Tema</span><span>›</span></div><div class="menu-item"><span>Diário</span><span>›</span></div><div class="menu-item"><span>Tutorial</span><span>›</span></div></div><div style="height:14px"></div><div class="card"><div class="badge-lock">🔒</div><div class="headline" style="text-align:center;margin-top:0">Modo premium bloqueado</div><p class="muted" style="text-align:center;line-height:1.6">Você pode usar essa tela como gatilho de venda para futuros upgrades, mentorias, pacote de wallpapers ou comunidade fechada.</p><button class="main-btn" style="width:100%" onclick="alert('Você decide depois o que vender aqui.')">Desbloquear agora</button><div class="note">Use este espaço como oferta interna. Exemplo: pacote premium, comunidade, acompanhamento, wallpapers, protocolo de 30 dias ou qualquer outro upsell.</div></div>`}
+function renderAll(){renderHabits();renderTasks();renderGoals();renderFinance();renderWorkouts();renderProfile();bindNav()}
+function bindNav(){document.querySelectorAll(".nav-btn").forEach(btn=>{btn.onclick=()=>{document.querySelectorAll(".nav-btn").forEach(b=>b.classList.remove("active"));document.querySelectorAll(".view").forEach(v=>v.classList.remove("active"));btn.classList.add("active");document.getElementById(btn.dataset.view).classList.add("active");window.scrollTo(0,0)}})}
+function setHabitsTab(tab){state.habitsTab=tab;saveState();renderHabits()}
+function setTasksTab(tab){state.tasksTab=tab;saveState();renderTasks()}
+function setWorkoutTab(tab){state.workoutTab=tab;saveState();renderWorkouts()}
+function toggleHabit(id){const h=state.habits.find(x=>x.id===id);if(!h)return;h.done=!h.done;saveState();renderHabits()}
+function addHabit(){const name=prompt("Nome do hábito:");if(!name)return;state.habits.unshift({id:Date.now(),name:name.trim(),done:false});saveState();renderHabits()}
+function increaseStreak(){state.streakDays+=1;saveState();renderHabits()}
+function addTask(){const name=prompt("Nome da tarefa:");if(!name)return;state.tasks.unshift({id:Date.now(),name:name.trim(),period:state.tasksTab});saveState();renderTasks()}
+function removeTask(id){state.tasks=state.tasks.filter(t=>t.id!==id);saveState();renderTasks()}
+function addGoal(){const name=prompt("Nome da meta:");if(!name)return;state.goals.unshift({id:Date.now(),name:name.trim()});saveState();renderGoals()}
+function removeGoal(id){state.goals=state.goals.filter(g=>g.id!==id);saveState();renderGoals()}
+function addFinance(){const desc=document.getElementById("financeDesc").value.trim(),amount=Number(document.getElementById("financeAmount").value),type=document.getElementById("financeType").value;if(!desc||!amount)return alert("Preencha descrição e valor.");state.financeEntries.push({id:Date.now(),desc,amount,type});saveState();renderFinance()}
+function removeFinance(id){state.financeEntries=state.financeEntries.filter(f=>f.id!==id);saveState();renderFinance()}
+function addWorkout(){const title=prompt("Nome do treino:");if(!title)return;state.workouts.push({id:Date.now(),title:title.trim(),note:"Treino personalizado",items:[]});saveState();renderWorkouts()}
+function editWorkout(id){const w=state.workouts.find(x=>x.id===id);if(!w)return;const note=prompt("Resumo do treino:",w.note||"");if(note===null)return;w.note=note.trim();saveState();renderWorkouts()}
+function startWorkout(id){const w=state.workouts.find(x=>x.id===id);if(!w)return;alert(`${w.title}\n\n${w.items.length?w.items.join("\n"):"Nenhum exercício cadastrado."}`)}
+if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./service-worker.js").catch(()=>{}))}
+renderAll();

@@ -1,8 +1,32 @@
-
-body{margin:0;background:#000;color:#fff;font-family:Arial}
-header{text-align:center;padding:15px;color:red;font-size:22px;font-weight:bold}
-.screen{display:none;padding:20px;padding-bottom:80px}
-nav{position:fixed;bottom:0;width:100%;display:flex;background:#111}
-nav button{flex:1;padding:15px;background:#111;color:red;border:none;font-weight:bold}
-input,button{padding:10px;margin:5px 0;width:100%}
-button{background:red;color:#fff;border:none}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{--bg:#050505;--panel:#0c0c0d;--border:#202124;--soft:#8a8f98;--text:#f5f7fb;--red:#d71f2d;--white:#f7f7f8;--radius:22px;--shadow:0 12px 40px rgba(0,0,0,.35)}
+html,body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
+body{min-height:100vh}.app-shell{max-width:430px;margin:0 auto;min-height:100vh;background:linear-gradient(180deg,#060606 0%,#050505 50%,#030303 100%)}
+#views{padding:18px 16px 110px}.view{display:none}.view.active{display:block}
+.topbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+.logo-chip{display:flex;align-items:center;gap:10px}.logo-chip img{width:34px;height:34px;border-radius:12px}.logo-chip .title{font-weight:900;font-size:28px;letter-spacing:-.03em}
+.muted{color:var(--soft)}.hero-ring-wrap{display:grid;place-items:center;margin:18px 0 10px}
+.hero-ring{width:250px;height:250px;border-radius:50%;border:10px solid #1c1d20;display:grid;place-items:center;box-shadow:inset 0 0 0 1px rgba(255,255,255,.03)}
+.hero-ring .days{font-size:90px;font-weight:1000;line-height:1}.hero-ring .label{letter-spacing:.24em;color:var(--soft);font-size:15px;margin-top:6px}
+.headline{font-size:24px;font-weight:900;margin:18px 0 8px}.quote{font-style:italic;color:#9398a1;line-height:1.5;margin:0 0 18px}
+.segmented,.workout-tab{display:flex;background:#151619;border:1px solid var(--border);border-radius:18px;padding:6px;gap:6px;margin:14px 0 18px}
+.segmented button,.workout-tab button{flex:1;border:0;border-radius:14px;padding:14px 12px;background:transparent;color:#8f949c;font-weight:800;font-size:16px}
+.segmented button.active,.workout-tab button.active{background:var(--white);color:#090909}
+.section-title{display:flex;justify-content:space-between;align-items:center;margin:24px 2px 12px}.section-title h2{margin:0;font-size:18px;letter-spacing:.18em;text-transform:uppercase}
+.icon-btn{width:40px;height:40px;border-radius:14px;border:1px solid var(--border);background:#111214;color:#d7d9dd;display:grid;place-items:center;font-size:18px}
+.card{background:linear-gradient(180deg,#0b0b0c 0%,#0a0a0b 100%);border:1px solid var(--border);border-radius:var(--radius);padding:18px;box-shadow:var(--shadow)}.card + .card{margin-top:14px}
+.add-card{display:flex;align-items:center;gap:16px;padding:22px 18px}.add-square{width:48px;height:48px;border-radius:16px;background:#16171a;display:grid;place-items:center;font-size:34px;color:#fff;border:1px solid #25272b}.add-text{font-size:17px;font-weight:700}
+.habit-row{display:flex;align-items:flex-start;gap:14px;padding:18px}.check{width:34px;height:34px;border-radius:50%;border:3px solid #3c3f45;background:transparent;cursor:pointer;flex:0 0 auto;display:grid;place-items:center;font-size:18px;color:#fff}
+.check.done{background:var(--red);border-color:var(--red)}.habit-main{flex:1}.habit-name{font-size:17px;font-weight:700}.habit-sub{margin-top:10px;padding-top:14px;border-top:1px solid #202226;color:#8f949c}
+.progress-card{display:flex;justify-content:space-between;align-items:center}.progress-num{font-size:34px;font-weight:1000}.progress-bar{height:10px;background:#191b1f;border-radius:999px;overflow:hidden;margin-top:10px}.progress-fill{height:100%;background:linear-gradient(90deg,var(--red),#ff4b59)}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:12px}.action-btn,.main-btn{border:1px solid var(--border);border-radius:18px;padding:16px 18px;font-size:17px;font-weight:800}.action-btn{background:#0d0e10;color:#d7dae0}.main-btn{background:var(--white);color:#090909}
+.big-center{display:grid;place-items:center;text-align:center;min-height:280px;color:#858b93}.big-center .big-btn{margin-top:22px;min-width:210px}
+.list-item{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:16px 0;border-bottom:1px solid #1b1d21}.list-item:last-child{border-bottom:0}.small{font-size:14px;color:#8f949c}.pill{background:#16171b;border:1px solid #26292f;color:#d9dde3;border-radius:999px;padding:7px 12px;font-size:13px;font-weight:800}
+.input,.select{width:100%;background:#0f1012;border:1px solid #25282d;border-radius:16px;color:#f5f7fb;padding:15px 14px;font-size:16px;outline:none}.form-grid{display:grid;gap:12px}.row{display:flex;gap:12px}.row>*{flex:1}
+.kpi-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.kpi .label{color:#8c9199;font-size:14px}.kpi .value{font-size:28px;font-weight:1000;margin-top:10px}.income .value{color:#a9f19a}.expense .value{color:#ff8585}
+.profile-avatar{width:120px;height:120px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(180deg,#1a1a1d,#0f0f11);border:1px solid #23252a;font-size:40px;font-weight:1000;margin:8px auto 14px}.profile-name{text-align:center;font-size:18px;font-weight:900;margin-bottom:18px}
+.profile-menu .menu-item{display:flex;justify-content:space-between;align-items:center;padding:18px 4px;border-bottom:1px solid #1a1c20;font-size:17px}.profile-menu .menu-item:last-child{border-bottom:0}
+.bottom-nav{position:fixed;left:50%;transform:translateX(-50%);bottom:0;max-width:430px;width:100%;display:grid;grid-template-columns:repeat(6,1fr);background:rgba(5,5,5,.95);backdrop-filter:blur(12px);border-top:1px solid #17191d;padding:8px 6px calc(8px + env(safe-area-inset-bottom))}
+.nav-btn{display:flex;flex-direction:column;align-items:center;gap:4px;background:none;border:0;color:#9ca1aa;padding:8px 2px}.nav-btn span{font-size:20px}.nav-btn small{font-size:12px}.nav-btn.active{color:#fff}.nav-btn.active::after{content:"";width:6px;height:6px;border-radius:50%;background:#fff;margin-top:2px}
+.badge-lock{width:72px;height:72px;border-radius:50%;background:#18191c;display:grid;place-items:center;font-size:28px;margin:0 auto 18px;border:1px solid #272a30}
+.note{margin-top:16px;background:#0f1012;border:1px solid #24272d;border-radius:18px;padding:16px;color:#a1a6ae;line-height:1.6}
